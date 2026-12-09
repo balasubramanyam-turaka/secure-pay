@@ -1,0 +1,218 @@
+# SecurePay — Digital Wallet & Banking Platform
+
+SecurePay is a Django REST Framework API project for a digital wallet and banking platform. It demonstrates backend development, authentication, account management, transaction processing, API documentation, automated testing, and local containerization.
+
+> **Project status:** Local development and Docker configuration verified. AWS deployment and production database setup are pending.
+
+## Features
+
+- User registration and authentication
+- Account management
+- Beneficiary management
+- Money transfers
+- Transaction validation and atomic operations
+- Idempotency protection
+- Transaction disputes and audit logs
+- Email notifications
+- Filtering, pagination, and API throttling
+- Interactive API documentation
+- Automated API tests
+
+## Technology Stack
+
+- Python 3.12
+- Django 6.1.1
+- Django REST Framework
+- Django REST Framework Simple JWT
+- SQLite for local development
+- PostgreSQL configuration prepared for production
+- Docker and Docker Compose
+- drf-spectacular for OpenAPI and Swagger documentation
+
+## Project Structure
+
+```text
+securepay/
+├── accounts/
+├── config/
+├── staticfiles/
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
+├── manage.py
+├── requirements.txt
+└── README.md
+```
+
+**Note:** `.env` and `.env.docker` are local environment files and are excluded from Git tracking. The `venv/` directory and local SQLite database are also excluded from Git.
+
+## Prerequisites
+
+- Python 3.12
+- Git
+- Docker Desktop
+- Docker Compose
+
+## Local Development Setup
+
+### 1. Create and activate a virtual environment
+
+Run these commands in Windows PowerShell from the project directory:
+
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+### 2. Install dependencies
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 3. Configure environment variables
+
+Create a local `.env` file using `.env.example` as a reference.
+
+Set the required development values and keep secrets private. Never commit real secret keys, passwords, or production credentials.
+
+### 4. Apply database migrations
+
+```powershell
+python manage.py migrate
+```
+
+### 5. Run automated tests
+
+```powershell
+python manage.py test
+```
+
+The project has 45 automated tests that previously passed during local Docker validation.
+
+### 6. Start Django
+
+```powershell
+python manage.py runserver
+```
+
+The Django development server is intended for local development only, not production.
+
+## Docker Setup
+
+Docker provides a consistent environment for running SecurePay without relying on the Windows virtual environment.
+
+### 1. Build and start the application
+
+```powershell
+docker compose --env-file .env.docker up --build -d
+```
+
+### 2. Check container status
+
+```powershell
+docker compose --env-file .env.docker ps
+```
+
+### 3. Apply database migrations
+
+```powershell
+docker compose --env-file .env.docker exec web python manage.py migrate
+```
+
+### 4. Run automated tests
+
+```powershell
+docker compose --env-file .env.docker exec web python manage.py test
+```
+
+### 5. Check Django configuration
+
+```powershell
+docker compose --env-file .env.docker exec web python manage.py check
+```
+
+### 6. View logs
+
+```powershell
+docker compose --env-file .env.docker logs -f web
+```
+
+Press `Ctrl+C` to stop following logs.
+
+### 7. Stop the application
+
+```powershell
+docker compose --env-file .env.docker down
+```
+
+The named `securepay_db` Docker volume is external and is retained when the Compose application is stopped. Removing the Compose containers does not remove this external volume.
+
+## API Documentation
+
+When the local application is running, open:
+
+- **Swagger UI:** http://127.0.0.1:8000/api/docs/
+- **OpenAPI schema:** http://127.0.0.1:8000/api/schema/
+
+These endpoints have previously returned successful HTTP responses during local Docker validation.
+
+## Database Configuration
+
+- Local development uses SQLite.
+- Docker development uses SQLite stored in the persistent `securepay_db` Docker volume.
+- Production PostgreSQL configuration is present in the Django settings.
+
+**AWS RDS has not been created or connected to SecurePay yet.** Production database connectivity and PostgreSQL compatibility testing remain pending.
+
+## Testing and Validation
+
+The following checks were previously completed during local Docker development:
+
+- Django system checks passed.
+- Database migrations applied successfully.
+- All 45 automated tests passed inside Docker.
+- Swagger UI and the OpenAPI schema returned successful HTTP responses.
+- Docker Compose started the application successfully.
+- The SQLite database uses a persistent Docker volume.
+
+These results confirm the previously tested local setup. They do not yet establish production readiness or verify connectivity to a production PostgreSQL database.
+
+## Security Notes
+
+- Never commit the real `.env` file or production credentials.
+- `.env.docker` is intended only for local development and uses a placeholder secret key.
+- Keep local environment files excluded from Git tracking.
+- Do not use Django's development server to serve the production application.
+- Store production database credentials securely.
+- Verify `DEBUG`, `ALLOWED_HOSTS`, HTTPS, cookie security, and other deployment settings before production use.
+- Restrict database network access to the application and configure backups before handling production data.
+
+## Deployment Roadmap
+
+The following work remains before a production release:
+
+1. Prepare and test a production application server configuration.
+2. Review production security settings and environment variables.
+3. Validate database compatibility with PostgreSQL.
+4. Review AWS costs, networking, IAM permissions, and security groups.
+5. Create and configure AWS RDS when ready.
+6. Test PostgreSQL connectivity and run migrations.
+7. Deploy SecurePay to AWS Elastic Beanstalk.
+8. Configure production static files and HTTPS.
+9. Configure and test production email delivery.
+10. Set up logging, monitoring, health checks, backups, and rollback procedures.
+11. Add CI/CD and complete deployment documentation.
+
+## Current Git Checkpoint
+
+- **Latest confirmed commit:** `b521699`
+- **Commit message:** `Stop tracking local Docker environment file`
+- **README commit:** `2d70856` — `Add SecurePay project documentation`
+- **Docker commit:** `bc2060d` — `Add Docker and Docker Compose configuration`
+
+The README and Docker configuration are committed. The local `.env.docker` file remains on the developer's machine and is excluded from Git tracking.
+
+**Current milestone:** Local development and Docker validation completed. Production preparation and AWS deployment remain pending.
